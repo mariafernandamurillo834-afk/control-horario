@@ -72,7 +72,7 @@ def default_mapping(statuses):
         "salida": "Fin",
         "salida a descanso": "Fin",
         "regreso descanso": "Inicio",
-        "entrada t.e.": "Fin",
+        "entrada t.e.": "Inicio",
     }
     rows = []
     for status in sorted(statuses):
