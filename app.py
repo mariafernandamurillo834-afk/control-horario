@@ -178,9 +178,18 @@ def calculate(report, mapping_df, schedule):
                 continue
             if kind == "Inicio":
                 if open_start is not None:
-                    day_issues.append("Dos inicios consecutivos; revisar la marcación anterior")
+                    # Interpret a consecutive start as closing the prior interval.
+                    # Then the next start begins a fresh interval, avoiding the
+                    # prior bug where the earlier worked block was discarded.
+                    minutes = (r["fecha_hora"] - open_start).total_seconds() / 60
+                    if minutes < 0:
+                        day_issues.append("Secuencia horaria inválida")
+                    else:
+                        intervals.append((open_start, r["fecha_hora"], minutes))
+                        day_issues.append("Marcación consecutiva interpretada como fin de intervalo")
                     open_start = None
-                open_start = r["fecha_hora"]
+                else:
+                    open_start = r["fecha_hora"]
             elif kind == "Fin":
                 if open_start is None:
                     day_issues.append("Salida sin inicio correspondiente")
